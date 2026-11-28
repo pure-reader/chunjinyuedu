@@ -136,6 +136,19 @@ android {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'cronet-proguard-rules.pro'
         }
+        // 体积优先变体：与 debug 同包名同签名，可直接覆盖安装，保留书架数据。
+        // 打开 R8 与资源压缩，so 库压缩存储，不裁剪 CPU 架构。
+        compact {
+            initWith debug
+            matchingFallbacks = ['debug']
+            applicationIdSuffix '.debug'
+            versionNameSuffix '-compact'
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro', 'cronet-proguard-rules.pro'
+            signingConfig signingConfigs.debug
+        }
     }
     //noinspection GrDeprecatedAPIUsage
     flavorDimensions = ['mode']
@@ -178,6 +191,8 @@ android {
                 'kotlin/**/*.kotlin_builtins'
         ])
         jniLibs {
+            // 压缩 so 并让系统安装时解压；APK 体积显著下降，保留全架构兼容。
+            useLegacyPackaging = true
             // These dependencies already ship stripped; skip redundant strip attempts.
             keepDebugSymbols += [
                     '**/libandroidx.graphics.path.so',
