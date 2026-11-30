@@ -1,6 +1,8 @@
 package io.legado.app.ui.main.bookshelf.style1.books
 
 import android.annotation.SuppressLint
+import android.graphics.Canvas
+import android.graphics.Paint
 import android.graphics.Rect
 import android.os.Bundle
 import android.view.View
@@ -94,6 +96,8 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
     private val bookshelfMargin by lazy { AppConfig.bookshelfMargin }
     private var itemCount = 0
     private var totalRows = 0
+    /** 书脊当前选中的书，列表里用高亮标记出来，让"联动"一眼可见 */
+    private var selectedBookUrl: String? = null
 
     override fun onFragmentCreated(view: View, savedInstanceState: Bundle?) {
         arguments?.let {
@@ -178,6 +182,8 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
 
     private fun bindPickInfo(index: Int) {
         val book = binding.spineShelf.bookAt(index) ?: return
+        selectedBookUrl = book.bookUrl
+        binding.rvBookshelf.invalidateItemDecorations()
         binding.tvPickName.text = "\u300a${book.name}\u300b"
         val author = book.author?.takeIf { it.isNotBlank() } ?: getString(R.string.unknown_author)
         val chapters = if (book.totalChapterNum > 0) {
@@ -236,7 +242,37 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
 //                }
 //            }
 //        })
-        binding.rvBookshelf.addItemDecoration( object : RecyclerView.ItemDecoration() {
+        binding.rvBookshelf.addItemDecoration(object : RecyclerView.ItemDecoration() {
+            private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accentColor }
+            private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = accentColor
+                alpha = 26
+            }
+
+            /** 在书脊选中的那本书下面画高亮：左侧强调条 + 淡色底，随滚动自然跟随 */
+            override fun onDraw(
+                canvas: Canvas,
+                parent: RecyclerView,
+                state: RecyclerView.State
+            ) {
+                val url = selectedBookUrl ?: return
+                val barW = (3 * parent.resources.displayMetrics.density).toInt().coerceAtLeast(2)
+                for (i in 0 until parent.childCount) {
+                    val child = parent.getChildAt(i) ?: continue
+                    val pos = parent.getChildAdapterPosition(child)
+                    if (pos == RecyclerView.NO_POSITION) continue
+                    val book = booksAdapter.getItem(pos) ?: continue
+                    if (book.bookUrl != url) continue
+                    val l = child.left.toFloat()
+                    val t = child.top.toFloat()
+                    val r = child.right.toFloat()
+                    val b = child.bottom.toFloat()
+                    canvas.drawRect(l, t, r, b, bgPaint)
+                    canvas.drawRect(l, t, l + barW, b, barPaint)
+                    break
+                }
+            }
+
             override fun getItemOffsets(
                 outRect: Rect,
                 view: View,
