@@ -112,13 +112,17 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
     /**
      * 顶部书脊书架：
      * 书脊由 ArchiveSpineShelfView 自绘，选中那本抽出并展开封面；
-     * 书脊与下方列表共用同一套书单和顺序，切换精选只更新上方详情卡片。
+     * 书脊与下方列表共用同一套书单和顺序，切换精选会同步滚动列表到同一本（单向）。
      */
     private fun initSpineShelf() = binding.run {
-        // 拖动过程中只更新书名/页码；列表与书脊已解耦，切换精选不再重建/滚动列表
-        spineShelf.onSelect = { index -> bindPickInfo(index) }
+        // 拖动中书脊换本时，下方列表立即跟到同一本（单向跟随，列表不反向驱动书脊）
+        spineShelf.onSelect = { index ->
+            bindPickInfo(index)
+            syncListToPick(index, smooth = false)
+        }
         spineShelf.onSettle = { index ->
             bindPickInfo(index)
+            syncListToPick(index, smooth = true)
         }
         spineShelf.onOpen = { open(it) }
         ivPickOpen.setOnClickListener {
@@ -138,6 +142,26 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
     }
 
     /**
+     * 书脊滑动 / 点击换本时，让下方列表滚到同一本。
+     * 只做「书脊 → 列表」单向跟随：列表滚动本身不会反过来改精选，
+     * 否则两边的滚动会互相触发、来回跳动。
+     * 网格布局按行对齐，滚到该书所在行的行首。
+     */
+    private fun syncListToPick(index: Int, smooth: Boolean) {
+        val rv = binding.rvBookshelf
+        if (!rv.isAttachedToWindow) return
+        val lm = rv.layoutManager ?: return
+        val span = (lm as? GridLayoutManager)?.spanCount?.coerceAtLeast(1) ?: 1
+        val target = (index.coerceAtLeast(0) / span) * span
+        if (target >= booksAdapter.itemCount) return
+        if (smooth && !AppConfig.isEInkMode && rv.isAttachedToWindow) {
+            rv.smoothScrollToPosition(target)
+        } else {
+            rv.scrollToPosition(target)
+        }
+    }
+
+    /**
      * 列表直接沿用书脊的同一套书单和顺序，保证上下一一对应。
      * 顶部书脊是"聚焦预览"、下方是"全量列表"，同一本在两处出现是预期行为，
      * 不再为去重而重排，否则用户会觉得上下顺序对不上号。
@@ -149,6 +173,7 @@ class BooksFragment() : BaseFragment(R.layout.fragment_books),
             .coerceIn(0, (binding.spineShelf.bookCount - 1).coerceAtLeast(0))
         binding.spineShelf.setSelected(target, true, notifySettle = false)
         bindPickInfo(target)
+        syncListToPick(target, smooth = true)
     }
 
     private fun bindPickInfo(index: Int) {

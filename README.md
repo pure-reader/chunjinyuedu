@@ -67,7 +67,7 @@
 
 | 版本 | 文件 | 体积 | 区别 |
 | :--- | :--- | :--- | :--- |
-| **完整版**（推荐） | `纯净阅读_完整版.apk`<br>Release: `chunjinyuedu-full.apk` | 约 49 MB | Debug 构建：**不启用 R8 代码压缩与资源裁剪**，保留完整调试信息。功能与兼容性最好，日常使用推荐这个。 |
+| **完整版**（推荐） | `纯净阅读_完整版.apk`<br>Release: `chunjinyuedu-full.apk` | 约 44 MB | Debug 构建：**不启用 R8 代码压缩与资源裁剪**，保留完整调试信息。功能与兼容性最好，日常使用推荐这个。 |
 | **精简版** | `纯净阅读_精简版.apk`<br>Release: `chunjinyuedu-compact.apk` | 约 20 MB | `compact` 构建变体：启用 **R8 代码压缩 + 资源压缩**，so 库压缩存储（安装时解压，首次安装略慢），体积减少约 **58%**；关闭调试开关，保留全部 CPU 架构（含模拟器 x86/x86_64）。 |
 
 - **GitHub Release（推荐）**：[v1.0.0](https://github.com/pure-reader/chunjinyuedu/releases/tag/v1.0.0)，下载 `chunjinyuedu-full.apk` 或 `chunjinyuedu-compact.apk`
@@ -86,7 +86,7 @@
 环境：JDK 21 + Android SDK，工程根目录执行：
 
 ```bash
-# 完整版（Debug，约 49MB）
+# 完整版（Debug，约 44MB）
 ./build.sh -Pksp.incremental=false assembleDebug
 
 # 精简版（R8 + 资源压缩，约 20MB）
