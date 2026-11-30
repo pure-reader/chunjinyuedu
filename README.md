@@ -7,7 +7,7 @@
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](#下载安装)
-[![Build](https://img.shields.io/badge/Build-Debug%20APK-orange.svg)](#本地构建)
+[![Build](https://img.shields.io/badge/Build-Debug%20%2F%20Compact-orange.svg)](#本地构建)
 
 [📥 下载安装包](#下载安装) · [✨ 功能亮点](#功能亮点) · [📸 界面预览](#界面预览) · [🛠 本地构建](#本地构建)
 
@@ -63,10 +63,19 @@
 
 ## 下载安装
 
-- **GitHub Release（推荐）**：[打开 Releases 页面](https://github.com/pure-reader/chunjinyuedu/releases) 下载 `default.apk`
-- **源码仓库根目录**：`纯净阅读.apk`
+提供两个版本，**包名与签名完全一致，可互相覆盖安装、不丢失书架/书源/阅读进度**。要求 Android 8.0（API 26）及以上。
 
-要求 Android 8.0（API 26）及以上。安装后首次进入需同意隐私协议，即可看到内置书源，点击右上角搜索开始阅读。
+| 版本 | 文件 | 体积 | 区别 |
+| :--- | :--- | :--- | :--- |
+| **完整版**（推荐） | `纯净阅读_完整版.apk`<br>Release: `chunjinyuedu-full.apk` | 约 49 MB | Debug 构建：**不启用 R8 代码压缩与资源裁剪**，保留完整调试信息。功能与兼容性最好，日常使用推荐这个。 |
+| **精简版** | `纯净阅读_精简版.apk`<br>Release: `chunjinyuedu-compact.apk` | 约 20 MB | `compact` 构建变体：启用 **R8 代码压缩 + 资源压缩**，so 库压缩存储（安装时解压，首次安装略慢），体积减少约 **58%**；关闭调试开关，保留全部 CPU 架构（含模拟器 x86/x86_64）。 |
+
+- **GitHub Release（推荐）**：[v1.0.0](https://github.com/pure-reader/chunjinyuedu/releases/tag/v1.0.0)，下载 `chunjinyuedu-full.apk` 或 `chunjinyuedu-compact.apk`
+- **源码仓库根目录**：`纯净阅读_完整版.apk`、`纯净阅读_精简版.apk`
+
+> ⚠️ **精简版注意**：R8 压缩可能影响依赖反射 / 动态 JS 调用的第三方书源规则。如果某些书源搜索或解析异常，直接覆盖安装回完整版即可恢复，数据不会丢失。追求稳妥请始终使用完整版。
+
+安装后首次进入需同意隐私协议，即可看到内置书源，点击右上角搜索开始阅读。
 
 > 💡 **覆盖安装不会丢失书架数据**：只要包名与签名不变，覆盖安装会保留你的书架、书源和阅读进度。只有「清除数据」或「卸载」才会清空。
 
@@ -74,17 +83,20 @@
 
 ## 🛠 本地构建
 
-环境：JDK 17 + Android SDK，工程根目录执行：
+环境：JDK 21 + Android SDK，工程根目录执行：
 
 ```bash
-# Linux / macOS
+# 完整版（Debug，约 49MB）
 ./build.sh -Pksp.incremental=false assembleDebug
 
-# Windows
-build.cmd -Pksp.incremental=false assembleDebug
+# 精简版（R8 + 资源压缩，约 20MB）
+./build.sh -Pksp.incremental=false assembleCompact
+
+# Windows 把 ./build.sh 换成 build.cmd 即可
 ```
 
-产物位于 `app/build/outputs/apk/app/debug/app-app-debug.apk`。
+完整版产物：`app/build/outputs/apk/app/debug/app-app-debug.apk`  
+精简版产物：`app/build/outputs/apk/app/compact/app-app-compact.apk`
 
 > ⚠️ 若 Gradle 缓存与工程位于不同盘符，KSP 增量编译会报 `different roots` 错误，务必带上 `-Pksp.incremental=false` 参数。
 
