@@ -130,19 +130,27 @@ def main() -> None:
     # --- 1. 前置校验：工作区干净、tag 未占用、HEAD 就是被打标签的提交 ---
     if not args.allow_dirty and run(["git", "status", "--porcelain"]):
         raise SystemExit("工作区有未提交改动，先提交再发版（或加 --allow-dirty）")
-    if run(["git", "tag", "-l", tag]):
-        raise SystemExit(f"本地已存在 tag {tag}，换一个版本号；已发布的版本不要复用")
-    if run(["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"]):
-        raise SystemExit(f"远端已存在 tag {tag}")
 
     head = run(["git", "rev-parse", "--short", "HEAD"])
-    say(f"[1/5] 目标提交 {head}，准备打标签 {tag}")
+    tag_commit = run(["git", "rev-list", "-n", "1", tag], check=False)
+    head_commit = run(["git", "rev-parse", "HEAD"])
+    tagged_here = bool(tag_commit) and tag_commit == head_commit
+
+    if tag_commit and not tagged_here:
+        raise SystemExit(f"tag {tag} 已存在且指向别的提交，不能复用；换一个版本号")
+    if not tag_commit and run(["git", "ls-remote", "--tags", "origin", f"refs/tags/{tag}"]):
+        raise SystemExit(f"远端已存在 tag {tag}")
+
+    say(f"[1/5] 目标提交 {head}，{'沿用已存在标签' if tagged_here else '准备打标签'} {tag}")
 
     # --- 2. 打 annotated tag 并推送 ---
     notes = open(args.notes, encoding="utf-8").read() if args.notes else auto_notes(args.version)
-    run(["git", "tag", "-a", tag, "-m", f"纯净阅读 {tag}"])
-    run(["git", "push", "origin", tag])
-    say(f"[2/5] 已推送标签 {tag}")
+    if tagged_here:
+        say(f"[2/5] 标签 {tag} 已指向当前提交，跳过创建（保证 APK 与标签同源）")
+    else:
+        run(["git", "tag", "-a", tag, "-m", f"纯净阅读 {tag}"])
+        run(["git", "push", "origin", tag])
+        say(f"[2/5] 已推送标签 {tag}")
 
     if args.tag_only:
         say("只打标签模式，结束")
