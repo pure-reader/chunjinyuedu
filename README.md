@@ -7,14 +7,16 @@
 安装即用，内置优质书源，无需四处寻找；轻盈的「流动」翻页、3D 立体书架与悬浮毛玻璃导航，还原轻小说阅读器的精致手感。
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
-[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](#下载安装)
-[![Build](https://img.shields.io/badge/Build-Debug%20%2F%20Compact-orange.svg)](#本地构建)
+[![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](#download)
+[![Build](https://img.shields.io/badge/Build-Debug%20%2F%20Compact-orange.svg)](#build)
 
-[📥 下载安装包](#下载安装) · [✨ 功能亮点](#功能亮点) · [📸 界面预览](#界面预览) · [🛠 本地构建](#本地构建)
+[📥 下载安装包](#download) · [✨ 功能亮点](#features) · [📸 界面预览](#preview) · [🛠 本地构建](#build)
 
 </div>
 
 ---
+
+<a id="preview"></a>
 
 ## 📸 界面预览
 
@@ -34,6 +36,8 @@
 本项目沿用上游的 **GPL-3.0** 开源协议。
 
 ---
+
+<a id="features"></a>
 
 ## ✨ 功能亮点
 
@@ -72,6 +76,8 @@
 
 ---
 
+<a id="download"></a>
+
 ## 📥 下载安装
 
 提供两个版本，**包名与签名完全一致，可互相覆盖安装、不丢失书架 / 书源 / 阅读进度**。要求 Android 8.0（API 26）及以上。
@@ -101,6 +107,8 @@
 > 💡 **覆盖安装不会丢失书架数据**：只要包名与签名不变，覆盖安装会保留你的书架、书源和阅读进度。只有「清除数据」或「卸载」才会清空。
 
 ---
+
+<a id="build"></a>
 
 ## 🛠 本地构建
 
