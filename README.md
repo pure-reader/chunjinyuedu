@@ -97,9 +97,10 @@
 
 ### 下载方式
 
-- **GitHub Release（推荐）**：[v1.0.0](https://github.com/pure-reader/chunjinyuedu/releases/tag/v1.0.0)
+- **最新版 Release（推荐）**：<https://github.com/pure-reader/chunjinyuedu/releases/latest>
   - 完整版：`chunjinyuedu-full.apk`
   - 精简版：`chunjinyuedu-compact.apk`
+- **历史版本**：<https://github.com/pure-reader/chunjinyuedu/releases>
 - **源码仓库根目录**：`纯净阅读_完整版.apk`、`纯净阅读_精简版.apk`
 
 安装后首次进入需同意隐私协议，即可看到内置书源，点击右上角搜索开始阅读。
@@ -128,6 +129,33 @@
 精简版产物：`app/build/outputs/apk/app/compact/app-app-compact.apk`
 
 > ⚠️ 若 Gradle 缓存与工程位于不同盘符，KSP 增量编译会报 `different roots` 错误，务必带上 `-Pksp.incremental=false` 参数。
+
+---
+
+<a id="release"></a>
+
+## 🏷 版本与发布
+
+版本号不再手写，由 Git 标签推导（`app/build.gradle` 里 `git describe --tags --long`）：
+
+| 提交状态 | 安装包内版本号 | 含义 |
+| :--- | :--- | :--- |
+| HEAD 正好在 `v1.1.0` 上 | `1.1.0` | 正式发布版 |
+| `v1.1.0` 之后又提交了 3 次 | `1.1.0.3` | 同一版本线上的第 4 个开发包 |
+| 无标签 / 无 `.git`（源码压缩包） | `3.yyMMddHH` | 回退时间戳，保证任何环境都能构建 |
+
+`versionCode` 始终单调递增（基线 37540 + 提交数），因此覆盖安装、升级都不会冲突。
+
+**每次发版都新建 Release，不覆盖旧资产。** 覆盖会让旧的下载链接指向新包，历史版本无法回溯、用户报的 bug 也对不上源码。一键发版：
+
+```bash
+# 1. 先构建两个包，2. 再发版（自动打 tag、push、建 Release、上传并校验大小）
+python tools/release.py 1.1.0 \
+  --full   ../纯净阅读_完整版.apk \
+  --compact ../纯净阅读_精简版.apk
+```
+
+Release 正文默认取「上一个 tag 到 HEAD」的提交记录；需要手写时加 `--notes notes.md`。脚本会拒绝：工作区有未提交改动、tag 已存在（本地或远端）。
 
 ---
 

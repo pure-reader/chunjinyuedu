@@ -21,7 +21,25 @@ static def releaseTime() {
 }
 
 def name = "legado"
+// 版本号跟随 Git 标签，不再用「3.yyMMddHH」这种和发布记录对不上的时间戳：
+//   v1.1.0 这个提交上构建          -> 1.1.0
+//   v1.1.0 之后又提交了 3 次再构建 -> 1.1.0.3（第 4 个开发包，仍属于 1.1 线）
+// 没有标签（源码压缩包、无 .git 环境）时回退到时间戳，保证任何环境都能构建。
 def version = "3." + releaseTime()
+try {
+    def described = providers.exec {
+        commandLine 'git', 'describe', '--tags', '--long'
+        ignoreExitValue = true
+    }.standardOutput.asText.get().trim()
+    def matcher = described =~ /^v(\d+\.\d+\.\d+)-(\d+)-g[0-9a-f]+$/
+    if (matcher.matches()) {
+        def tagVersion = matcher.group(1)
+        def commitsAfterTag = matcher.group(2)
+        version = (commitsAfterTag == '0') ? tagVersion : tagVersion + "." + commitsAfterTag
+    }
+} catch (ignored) {
+    // 拿不到 Git 信息就用时间戳版本号，不影响打包
+}
 def versionCodeValue = 30000
 // Preserve the published code at this point, then ignore GitHub wrapper merge commits.
 def versionCodeBaseCommit = '9639f027fbc8cfdf57ce136a9e0c98829a235aef'
