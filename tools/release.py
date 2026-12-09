@@ -38,17 +38,42 @@ DEFAULT_ASSETS = [
 ]
 # 本机直连 GitHub API 可用；需要代理时设置 RELEASE_PROXY=http://127.0.0.1:7897
 PROXY = os.environ.get("RELEASE_PROXY") or None
+# git 走代理时要用 openssl 后端：Windows 默认 schannel 会因吊销检查失败报 CRYPTO_E_REVOCATION_OFFLINE。
+# 端口按本机 Clash 约定，换端口时改环境变量 RELEASE_GIT_PROXY 即可。
+GIT_PROXY = os.environ.get("RELEASE_GIT_PROXY", "http://127.0.0.1:7897")
 
 
 def say(msg: str) -> None:
     print(msg, flush=True)
 
 
+def _git_args(args: list[str]) -> list[str]:
+    base = ["git"]
+    if GIT_PROXY:
+        base += [
+            "-c", f"http.proxy={GIT_PROXY}",
+            "-c", f"https.proxy={GIT_PROXY}",
+            "-c", "http.sslBackend=openssl",
+        ]
+    return base + args
+
+
 def run(cmd: list[str], check: bool = True) -> str:
-    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
-    if check and proc.returncode != 0:
-        raise SystemExit(f"命令失败: {' '.join(cmd)}\n{proc.stdout}{proc.stderr}")
-    return proc.stdout.strip()
+    """执行命令；git 命令先试代理、失败再试直连，两者都失败才报错。"""
+    attempts = [cmd]
+    if cmd and cmd[0] == "git" and GIT_PROXY:
+        attempts = [_git_args(cmd[1:]), cmd]
+    last = None
+    for c in attempts:
+        p = subprocess.run(c, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if p.returncode == 0:
+            return p.stdout.strip()
+        last = p
+        if not check:
+            break
+    if check and last:
+        raise SystemExit(f"命令失败: {' '.join(cmd)}\n{last.stdout}{last.stderr}")
+    return last.stdout.strip() if last else ""
 
 
 def github_token() -> str:
