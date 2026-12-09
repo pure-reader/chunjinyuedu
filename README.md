@@ -10,7 +10,7 @@
 [![Platform](https://img.shields.io/badge/Platform-Android%208.0%2B-green.svg)](#download)
 [![Build](https://img.shields.io/badge/Build-Debug%20%2F%20Compact-orange.svg)](#build)
 
-[📥 下载安装包](#download) · [✨ 功能亮点](#features) · [📸 界面预览](#preview) · [🛠 本地构建](#build)
+[📥 下载安装包](#download) · [✨ 功能亮点](#features) · [📸 界面预览](#preview) · [🛠 本地构建](#build) · [🏷 版本与发布](#release)
 
 </div>
 

@@ -41,16 +41,17 @@ try {
     // 拿不到 Git 信息就用时间戳版本号，不影响打包
 }
 def versionCodeValue = 30000
-// Preserve the published code at this point, then ignore GitHub wrapper merge commits.
-def versionCodeBaseCommit = '9639f027fbc8cfdf57ce136a9e0c98829a235aef'
-def versionCodeAtBase = 37540
+// versionCode 只需要单调递增，用仓库总提交数做偏移即可。
+// 这里原先引用的是上游 base commit（9639f02…），但本仓库历史被压缩成单个导入提交，
+// 该 commit 根本不存在 -> rev-list 每次都失败 -> versionCode 永远停在 30000，
+// 装过旧包的用户永远看不到「有新版本」。改成数自己的提交，随提交单调增加。
 try {
     def gitCount = providers.exec {
-        commandLine 'git', 'rev-list', "${versionCodeBaseCommit}..HEAD", '--count', '--no-merges'
+        commandLine 'git', 'rev-list', 'HEAD', '--count'
         ignoreExitValue = true
     }.standardOutput.asText.get().trim()
-    if (gitCount) {
-        versionCodeValue = versionCodeAtBase + Integer.parseInt(gitCount)
+    if (gitCount?.isInteger()) {
+        versionCodeValue = 30000 + gitCount.toInteger()
     }
 } catch (ignored) {
     // Keep source archives buildable when Git is unavailable.
