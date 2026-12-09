@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 订阅页：说明 → 规则订阅入口 → 订阅源列表 / 空态引导 -->
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -15,28 +16,151 @@
         app:layout_constraintTop_toTopOf="parent"
         app:title="@string/rss" />
 
+    <TextView
+        android:id="@+id/tv_subtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="26dp"
+        android:layout_marginTop="2dp"
+        android:text="@string/rss_subtitle"
+        android:textColor="@color/secondaryText"
+        android:textSize="12sp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/title_bar" />
+
+    <!-- 规则订阅：固定入口，不随订阅源列表滚动 -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/card_rule_sub"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="12dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_archive_card"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="12dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_subtitle">
+
+        <io.legado.app.ui.widget.image.FilletImageView
+            android:id="@+id/iv_rule_icon"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:scaleType="centerCrop"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:radius="12dp" />
+
+        <TextView
+            android:id="@+id/tv_rule_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/rule_subscription"
+            android:textColor="@color/primaryText"
+            android:textSize="16sp"
+            app:layout_constraintEnd_toStartOf="@+id/iv_rule_arrow"
+            app:layout_constraintStart_toEndOf="@id/iv_rule_icon"
+            app:layout_constraintTop_toTopOf="@id/iv_rule_icon" />
+
+        <TextView
+            android:id="@+id/tv_rule_desc"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/rule_subscription_desc"
+            android:textColor="@color/secondaryText"
+            android:textSize="12sp"
+            app:layout_constraintEnd_toStartOf="@+id/iv_rule_arrow"
+            app:layout_constraintStart_toStartOf="@id/tv_rule_name"
+            app:layout_constraintTop_toBottomOf="@id/tv_rule_name" />
+
+        <ImageView
+            android:id="@+id/iv_rule_arrow"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:scaleType="centerInside"
+            android:src="@drawable/ic_arrow_right"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:tint="@color/secondaryText"
+            tools:ignore="ContentDescription" />
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
     <io.legado.app.ui.widget.recycler.RecyclerViewAtPager2
         android:id="@+id/recycler_view"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintTop_toBottomOf="@id/title_bar"
+        android:clipToPadding="false"
+        android:paddingTop="2dp"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
-        app:spanCount="4"
+        app:layout_constraintTop_toBottomOf="@id/card_rule_sub"
         tools:listitem="@layout/item_rss" />
 
-    <TextView
-        android:id="@+id/tv_empty_msg"
-        android:layout_width="wrap_content"
+    <!-- 空态：没有订阅源时给两条明确出路 -->
+    <LinearLayout
+        android:id="@+id/ll_empty"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_margin="16dp"
-        android:gravity="center"
+        android:layout_marginHorizontal="40dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
         android:visibility="gone"
-        android:text="@string/rss_source_empty"
-        app:layout_constraintTop_toBottomOf="@+id/title_bar"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        tools:text="TextView" />
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/card_rule_sub"
+        app:layout_constraintVertical_bias="0.38">
+
+        <io.legado.app.ui.widget.image.FilletImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:alpha="0.5"
+            android:scaleType="centerCrop"
+            android:src="@drawable/image_rss"
+            app:radius="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/rss_empty_title"
+            android:textColor="@color/primaryText"
+            android:textSize="16sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/rss_empty_desc"
+            android:textColor="@color/secondaryText"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/tv_add_source"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:background="@drawable/bg_archive_btn_primary"
+            android:foreground="?android:attr/selectableItemBackground"
+            android:paddingHorizontal="26dp"
+            android:paddingVertical="10dp"
+            android:text="@string/rss_add_source"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
+
+    </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,133 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  「我的」页信息架构：
+  头部标识 → 阅读与书源 / 外观 / 数据 / 其它 四组。
+  面向普通读者的入口留在首屏，书源规则、定时任务、Web 与 MCP 服务等
+  开发者向条目统一收进「高级设置」二级页，避免首屏出现看不懂的开关。
+-->
 <androidx.preference.PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:divider="@color/transparent"
     app:allowDividerBelow="false">
 
-    <!-- 11 项平铺时只能靠滚动找东西，按「内容 / 服务 / 系统」切成三段 -->
-    <io.legado.app.lib.prefs.PreferenceCategory
-        android:title="@string/my_group_content"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false"
-        app:iconSpaceReserved="false"
-        app:layout="@layout/view_preference_category">
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_source"
-            android:key="bookSourceManage"
-            android:summary="@string/book_source_manage_desc"
-            android:title="@string/book_source_manage"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_replace"
-            android:key="replaceManage"
-            android:summary="@string/replace_purify_desc"
-            android:title="@string/replace_purify"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_translate"
-            android:key="dictRuleManage"
-            android:summary="@string/config_dict_rule"
-            android:title="@string/dict_rule"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_source"
-            android:key="txtTocRuleManage"
-            android:summary="@string/config_txt_toc_rule"
-            android:title="@string/txt_toc_rule"
-            app:iconSpaceReserved="false" />
-
-    </io.legado.app.lib.prefs.PreferenceCategory>
+    <io.legado.app.ui.main.my.MyHeaderPreference
+        android:key="myHeader"
+        app:allowDividerBelow="false" />
 
     <io.legado.app.lib.prefs.PreferenceCategory
-        android:title="@string/my_group_service"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false"
-        app:iconSpaceReserved="false"
-        app:layout="@layout/view_preference_category">
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_auto_page"
-            android:key="autoTaskManage"
-            android:summary="@string/auto_task_manage_desc"
-            android:title="@string/auto_task_manage"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.SwitchPreference
-            android:defaultValue="false"
-            android:icon="@drawable/ic_auto_page"
-            android:key="autoTaskService"
-            android:summary="@string/auto_task_service_desc"
-            android:title="@string/auto_task_service"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.SwitchPreference
-            android:defaultValue="false"
-            android:icon="@drawable/ic_cfg_web"
-            android:key="webService"
-            android:summary="@string/web_service_desc"
-            android:title="@string/web_service"
-            app:allowDividerBelow="false"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.SwitchPreference
-            android:defaultValue="false"
-            android:icon="@drawable/ic_cfg_web"
-            android:key="mcpService"
-            android:summary="@string/mcp_service_desc"
-            android:title="@string/mcp_service"
-            app:allowDividerBelow="false"
-            app:iconSpaceReserved="false" />
-
-    </io.legado.app.lib.prefs.PreferenceCategory>
-
-    <io.legado.app.lib.prefs.PreferenceCategory
-        android:title="@string/setting"
-        app:allowDividerAbove="false"
-        app:allowDividerBelow="false"
-        app:iconSpaceReserved="false"
-        app:layout="@layout/view_preference_category">
-
-        <io.legado.app.lib.prefs.NameListPreference
-            android:defaultValue="0"
-            android:entries="@array/theme_mode"
-            android:entryValues="@array/theme_mode_v"
-            android:icon="@drawable/ic_cfg_theme"
-            android:key="themeMode"
-            android:summary="@string/theme_mode_desc"
-            android:title="@string/theme_mode"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_backup"
-            android:key="web_dav_setting"
-            android:summary="@string/web_dav_set_import_old"
-            android:title="@string/backup_restore"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_theme"
-            android:key="theme_setting"
-            android:summary="@string/theme_setting_s"
-            android:title="@string/theme_setting"
-            app:iconSpaceReserved="false" />
-
-        <io.legado.app.lib.prefs.Preference
-            android:icon="@drawable/ic_cfg_other"
-            android:key="setting"
-            android:summary="@string/other_setting_s"
-            android:title="@string/other_setting"
-            app:allowDividerBelow="false"
-            app:iconSpaceReserved="false" />
-
-    </io.legado.app.lib.prefs.PreferenceCategory>
-
-    <io.legado.app.lib.prefs.PreferenceCategory
-        android:key="aboutCategory"
-        android:title="@string/other"
+        android:title="@string/my_group_reading"
         app:allowDividerAbove="false"
         app:allowDividerBelow="false"
         app:iconSpaceReserved="false"
@@ -148,11 +36,77 @@
             app:iconSpaceReserved="false" />
 
         <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_source"
+            android:key="bookSourceManage"
+            android:summary="@string/book_source_manage_desc"
+            android:title="@string/book_source_manage"
+            app:iconSpaceReserved="false" />
+
+    </io.legado.app.lib.prefs.PreferenceCategory>
+
+    <io.legado.app.lib.prefs.PreferenceCategory
+        android:title="@string/my_group_look"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false"
+        app:iconSpaceReserved="false"
+        app:layout="@layout/view_preference_category">
+
+        <io.legado.app.lib.prefs.NameListPreference
+            android:defaultValue="0"
+            android:entries="@array/theme_mode"
+            android:entryValues="@array/theme_mode_v"
+            android:icon="@drawable/ic_cfg_theme"
+            android:key="themeMode"
+            android:summary="@string/theme_mode_desc"
+            android:title="@string/theme_mode"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_theme"
+            android:key="theme_setting"
+            android:summary="@string/theme_setting_s"
+            android:title="@string/theme_setting"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_other"
+            android:key="setting"
+            android:summary="@string/other_setting_s"
+            android:title="@string/other_setting"
+            app:allowDividerBelow="false"
+            app:iconSpaceReserved="false" />
+
+    </io.legado.app.lib.prefs.PreferenceCategory>
+
+    <io.legado.app.lib.prefs.PreferenceCategory
+        android:title="@string/my_group_data"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false"
+        app:iconSpaceReserved="false"
+        app:layout="@layout/view_preference_category">
+
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_cfg_backup"
+            android:key="web_dav_setting"
+            android:summary="@string/web_dav_set_import_old"
+            android:title="@string/backup_restore"
+            app:iconSpaceReserved="false" />
+
+        <io.legado.app.lib.prefs.Preference
             android:icon="@drawable/ic_folder_outline"
             android:key="fileManage"
             android:summary="@string/file_manage_summary"
             android:title="@string/file_manage"
             app:iconSpaceReserved="false" />
+
+    </io.legado.app.lib.prefs.PreferenceCategory>
+
+    <io.legado.app.lib.prefs.PreferenceCategory
+        android:title="@string/other"
+        app:allowDividerAbove="false"
+        app:allowDividerBelow="false"
+        app:iconSpaceReserved="false"
+        app:layout="@layout/view_preference_category">
 
         <io.legado.app.lib.prefs.Preference
             android:icon="@drawable/ic_cfg_about"
@@ -172,6 +126,14 @@
             android:title="@string/check_beta_update"
             app:iconSpaceReserved="false" />
 
+        <!-- 高级设置：进入独立二级页，普通读者在首屏看不到这些开关 -->
+        <io.legado.app.lib.prefs.Preference
+            android:icon="@drawable/ic_more_vert"
+            android:key="advanced"
+            android:summary="@string/advanced_settings_desc"
+            android:title="@string/advanced_settings"
+            app:iconSpaceReserved="false" />
+
         <io.legado.app.lib.prefs.Preference
             android:icon="@drawable/ic_exit"
             android:key="exit"
@@ -179,11 +141,5 @@
             app:iconSpaceReserved="false" />
 
     </io.legado.app.lib.prefs.PreferenceCategory>
-
-    <io.legado.app.lib.prefs.Preference
-        android:icon="@drawable/ic_more_vert"
-        android:key="myMore"
-        android:title="@string/reader_menu_more"
-        app:iconSpaceReserved="false" />
 
 </androidx.preference.PreferenceScreen>

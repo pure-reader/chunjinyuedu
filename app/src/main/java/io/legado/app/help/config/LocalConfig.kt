@@ -65,8 +65,12 @@ by appCtx.getSharedPreferences("local", Context.MODE_PRIVATE) {
     val needUpTxtTocRule: Boolean
         get() = !isLastVersion(3, "txtTocRuleVersion")
 
+    /**
+     * 订阅源清空版本：v7 起不再内置上游示例源（使用说明 / Meow云 / 烏雲净化 等），
+     * 老版本升级后靠 deleteDefault() 把 group=legado 的示例源清掉。
+     */
     val needUpRssSources: Boolean
-        get() = !isLastVersion(6, "rssSourceVersion")
+        get() = !isLastVersion(7, "rssSourceVersion")
 
     val needUpDictRule: Boolean
         get() = !isLastVersion(2, "needUpDictRule")

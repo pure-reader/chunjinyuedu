@@ -82,6 +82,14 @@
     <string name="setting">Settings</string>
     <string name="my_group_content">Content &amp; rules</string>
     <string name="my_group_service">Services &amp; automation</string>
+    <string name="my_group_reading">Reading &amp; sources</string>
+    <string name="my_group_look">Appearance</string>
+    <string name="my_group_data">Data</string>
+    <string name="my_header_sub">Local reading · No account · No ads</string>
+    <string name="advanced_settings">Advanced settings</string>
+    <string name="advanced_settings_desc">Replace rules, scheduled tasks, Web &amp; MCP services</string>
+    <string name="advanced_group_rule">Source rules</string>
+    <string name="advanced_group_service">Local services</string>
     <string name="theme_setting">Theme settings</string>
     <string name="theme_setting_s">Some settings related to interface or color</string>
     <string name="other_setting">Other settings</string>
@@ -1067,6 +1075,12 @@
     <string name="sort_by_respondTime">Sort by respond time</string>
     <string name="search_content">Search content</string>
     <string name="rss_source_empty">Empty now!</string>
+    <string name="rss_subtitle">Follow site updates and reading lists. Long-press a source to manage it.</string>
+    <string name="rss_empty_title">No subscriptions yet</string>
+    <string name="rss_empty_desc">Add a source and its updates will show up here.\nYou can also import several from Rule Subscription.</string>
+    <string name="rss_add_source">Add source</string>
+    <string name="rss_desc_default">RSS source</string>
+    <string name="rule_subscription_desc">Subscribe to book sources and site updates with JSON rules</string>
     <string name="explore_empty">Empty now!</string>
     <string name="page_key_set_help">Focusing on the input box and pressing a physical key will automatically enter the value of the key, and multiple keys will be automatically separated by commas.</string>
     <string name="theme_name">Theme name</string>

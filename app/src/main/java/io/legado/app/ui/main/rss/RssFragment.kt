@@ -6,6 +6,7 @@ import android.view.MenuItem
 import android.view.SubMenu
 import android.view.View
 import androidx.appcompat.widget.SearchView
+import androidx.core.view.isVisible
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -16,7 +17,6 @@ import io.legado.app.data.AppDatabase
 import io.legado.app.data.appDb
 import io.legado.app.data.entities.RssSource
 import io.legado.app.databinding.FragmentRssBinding
-import io.legado.app.databinding.ItemRssBinding
 import io.legado.app.lib.dialogs.alert
 import io.legado.app.lib.theme.primaryColor
 import io.legado.app.lib.theme.primaryTextColor
@@ -130,14 +130,13 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         binding.recyclerView.setEdgeEffectColor(primaryColor)
         binding.recyclerView.applyPillNavBottomInset()
         binding.recyclerView.adapter = adapter
-        adapter.addHeaderView {
-            ItemRssBinding.inflate(layoutInflater, it, false).apply {
-                tvName.setText(R.string.rule_subscription)
-                ivIcon.setImageResource(R.drawable.image_legado)
-                root.setOnClickListener {
-                    startActivity<RuleSubActivity>()
-                }
-            }
+        // 规则订阅原来是列表头，现在提为固定卡片，不随订阅源列表滚走
+        binding.cardRuleSub.setOnClickListener {
+            startActivity<RuleSubActivity>()
+        }
+        binding.ivRuleIcon.setImageResource(R.drawable.image_legado)
+        binding.tvAddSource.setOnClickListener {
+            startActivity<RssSourceActivity>()
         }
     }
 
@@ -177,8 +176,15 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
                 AppLog.put("订阅界面更新数据出错", it)
             }.flowOn(IO).collect {
                 adapter.setItems(it)
+                upEmptyState(it.isEmpty())
             }
         }
+    }
+
+    /** 没有订阅源时把列表换成空态引导，规则订阅卡片始终保留 */
+    private fun upEmptyState(empty: Boolean) {
+        binding.llEmpty.isVisible = empty
+        binding.recyclerView.isVisible = !empty
     }
 
     override fun openRss(rssSource: RssSource) {

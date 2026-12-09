@@ -120,8 +120,12 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
             fun collect(group: PreferenceGroup) {
                 repeat(group.preferenceCount) { index ->
                     val preference = group.getPreference(index)
-                    if (preference is PreferenceGroup) collect(preference)
-                    else if (preference.key !in setOf("exit", "myMore")) available.add(preference)
+                    if (preference is PreferenceGroup) {
+                        // 「高级设置」整块是开发者向条目，不参与首屏自定义
+                        if (preference.key != "advanced") collect(preference)
+                    } else if (preference.key !in setOf("exit", "myMore")) {
+                        available.add(preference)
+                    }
                 }
             }
             collect(preferenceScreen)
@@ -255,6 +259,9 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
                 "check_update" -> checkAppUpdate()
                 "check_beta_update" -> checkAppUpdate(beta = true)
                 "bookSourceManage" -> startActivity<BookSourceActivity>()
+                "advanced" -> startActivity<ConfigActivity> {
+                    putExtra("configTag", ConfigTag.ADVANCED_CONFIG)
+                }
                 "autoTaskManage" -> startActivity<AutoTaskActivity>()
                 "replaceManage" -> startActivity<ReplaceRuleActivity>()
                 "dictRuleManage" -> startActivity<DictRuleActivity>()

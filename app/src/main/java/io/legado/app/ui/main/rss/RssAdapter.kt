@@ -35,6 +35,11 @@ class RssAdapter(
     ) {
         binding.apply {
             tvName.text = item.sourceName
+            // 副标题优先用备注，其次分组，都没有就给一句兜底说明，
+            // 避免新版列表出现只有标题的"单行卡片"
+            tvDesc.text = item.sourceComment?.takeIf { it.isNotBlank() }
+                ?: item.sourceGroup?.takeIf { it.isNotBlank() }
+                ?: context.getString(R.string.rss_desc_default)
             val options = RequestOptions()
                 .set(OkHttpModelLoader.sourceOriginOption, item.sourceUrl)
             ImageLoader.load(fragment, lifecycle, item.sourceIcon)

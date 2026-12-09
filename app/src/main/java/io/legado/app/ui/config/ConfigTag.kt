@@ -4,6 +4,8 @@ object ConfigTag {
 
     const val MY_MORE = "myMore"
 
+    const val ADVANCED_CONFIG = "advancedConfig"
+
     const val OTHER_CONFIG = "otherConfig"
     const val THEME_CONFIG = "themeConfig"
     const val BACKUP_CONFIG = "backupConfig"
