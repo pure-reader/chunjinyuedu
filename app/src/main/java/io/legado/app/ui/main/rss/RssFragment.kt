@@ -136,7 +136,8 @@ class RssFragment() : VMBaseFragment<RssViewModel>(R.layout.fragment_rss), MainF
         }
         binding.ivRuleIcon.setImageResource(R.drawable.image_legado)
         binding.tvAddSource.setOnClickListener {
-            startActivity<RssSourceActivity>()
+            // 直接进新建源编辑页；管理列表从溢出菜单进，避免空列表页无处下手
+            startActivity<RssSourceEditActivity>()
         }
     }
 

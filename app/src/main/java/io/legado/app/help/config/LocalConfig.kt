@@ -41,6 +41,17 @@ by appCtx.getSharedPreferences("local", Context.MODE_PRIVATE) {
             putBoolean("privacyPolicyOk", value)
         }
 
+    /**
+     * 上游示例订阅源（使用说明 / Meow云 / 烏雲净化 等，sourceGroup=legado）是否已清理。
+     * versionCode 在本工程里是固定值，默认数据的版本守卫不会随升级触发，
+     * 所以这次清理单独用一次性标记，避免每次启动都扫一遍订阅源表。
+     */
+    var legacyRssCleaned: Boolean
+        get() = getBoolean("legacyRssCleaned")
+        set(value) {
+            putBoolean("legacyRssCleaned", value)
+        }
+
     val readHelpVersionIsLast: Boolean
         get() = isLastVersion(1, "readHelpVersion", "firstRead")
 

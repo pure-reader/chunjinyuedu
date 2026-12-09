@@ -36,6 +36,7 @@ import io.legado.app.help.AppWebDav
 import io.legado.app.help.CrashHandler
 import io.legado.app.help.DefaultData
 import io.legado.app.help.DispatchersMonitor
+import io.legado.app.help.config.LocalConfig
 import io.legado.app.help.LifecycleHelp
 import io.legado.app.help.RuleBigDataHelp
 import io.legado.app.help.book.BookHelp
@@ -104,6 +105,11 @@ class App : Application() {
                 .enableLogger(BuildConfig.DEBUG || AppConfig.recordLog)
                 .setLogger(EventLogger())
             DefaultData.upVersion()
+            // 一次性清掉上游示例订阅源（使用说明 / Meow云 / 烏雲净化 等），只做一次
+            if (!LocalConfig.legacyRssCleaned) {
+                appDb.rssSourceDao.deleteDefault()
+                LocalConfig.legacyRssCleaned = true
+            }
             AppFreezeMonitor.init(this@App)
             DispatchersMonitor.init()
             URL.setURLStreamHandlerFactory(ObsoleteUrlFactory(okHttpClient))
