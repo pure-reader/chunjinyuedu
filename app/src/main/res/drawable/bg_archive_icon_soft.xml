@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 档案风列表项的图标底：浅纸底 + 圆角，和订阅页卡片的 44dp 图标块呼应 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/archive_badge_neutral" />
+    <corners android:radius="12dp" />
+</shape>

@@ -36,9 +36,10 @@ class RssAdapter(
         binding.apply {
             tvName.text = item.sourceName
             // 副标题优先用备注，其次分组，都没有就给一句兜底说明，
-            // 避免新版列表出现只有标题的"单行卡片"
-            tvDesc.text = item.sourceComment?.takeIf { it.isNotBlank() }
-                ?: item.sourceGroup?.takeIf { it.isNotBlank() }
+            // 避免新版列表出现只有标题的"单行卡片"；
+            // 有些源的备注/分组只填了「1」这类数字，对用户没有信息量，当它不存在。
+            tvDesc.text = readableDesc(item.sourceComment)
+                ?: readableDesc(item.sourceGroup)
                 ?: context.getString(R.string.rss_desc_default)
             val options = RequestOptions()
                 .set(OkHttpModelLoader.sourceOriginOption, item.sourceUrl)
@@ -50,6 +51,10 @@ class RssAdapter(
                 .into(ivIcon)
         }
     }
+
+    /** 备注/分组里只填了「1」这类纯数字时没有信息量，当作没填。 */
+    private fun readableDesc(text: String?): String? =
+        text?.trim()?.takeIf { it.isNotEmpty() && !it.all(Char::isDigit) }
 
     override fun registerListener(holder: ItemViewHolder, binding: ItemRssBinding) {
         binding.apply {

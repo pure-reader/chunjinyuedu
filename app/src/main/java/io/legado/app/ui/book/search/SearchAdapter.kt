@@ -82,12 +82,12 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
     private fun bind(binding: ItemSearchBinding, searchBook: SearchBook) {
         binding.run {
             tvName.text = searchBook.name
-            tvAuthor.text = context.getString(R.string.author_show, searchBook.author)
+            upAuthor(binding, searchBook)
             upIndicator(binding, searchBook)
-            bvOriginCount.setBadgeCount(searchBook.origins.size)
+            upOrigins(binding, searchBook)
             upLasted(binding, searchBook.latestChapterTitle)
-            tvIntroduce.text = searchBook.trimIntro(context)
-            upKind(binding, searchBook.getKindList())
+            upIntro(binding, searchBook)
+            upKind(binding, visibleKinds(searchBook))
             ivCover.load(
                 searchBook,
                 AppConfig.loadCoverOnlyWifi
@@ -99,10 +99,10 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
         binding.run {
             bundle.keySet().forEach {
                 when (it) {
-                    "origins" -> bvOriginCount.setBadgeCount(searchBook.origins.size)
+                    "origins" -> upOrigins(binding, searchBook)
                     "last" -> upLasted(binding, searchBook.latestChapterTitle)
-                    "intro" -> tvIntroduce.text = searchBook.trimIntro(context)
-                    "kind" -> upKind(binding, searchBook.getKindList())
+                    "intro" -> upIntro(binding, searchBook)
+                    "kind" -> upKind(binding, visibleKinds(searchBook))
                     "isInBookshelf", "hasReadRecord" -> upIndicator(binding, searchBook)
                     "cover" -> ivCover.load(
                         searchBook,
@@ -131,6 +131,61 @@ class SearchAdapter(context: Context, val callBack: CallBack) :
                     context.getString(R.string.lasted_show, latestChapterTitle)
                 tvLasted.visible()
             }
+        }
+    }
+
+    /**
+     * 作者信息可能只在书源返回的 kind 里（形如「作者：xxx」），此时用 author 字段优先、
+     * kind 兜底；两边都不重复显示，实在没有就整行隐藏，避免留一个空的「作者：」。
+     */
+    private fun resolveAuthor(searchBook: SearchBook): String {
+        val author = searchBook.author?.trim()
+        if (!author.isNullOrEmpty()) return author
+        return searchBook.getKindList()
+            .firstOrNull { isAuthorTag(it) }
+            ?.trim()
+            ?.removePrefix("作者：")
+            ?.removePrefix("作者:")
+            ?.trim()
+            .orEmpty()
+    }
+
+    private fun isAuthorTag(kind: String): Boolean {
+        val text = kind.trim()
+        return text.startsWith("作者：") || text.startsWith("作者:")
+    }
+
+    private fun visibleKinds(searchBook: SearchBook): List<String> {
+        return searchBook.getKindList().filterNot { isAuthorTag(it) }
+    }
+
+    private fun upAuthor(binding: ItemSearchBinding, searchBook: SearchBook) {
+        val author = resolveAuthor(searchBook)
+        if (author.isEmpty()) {
+            binding.tvAuthor.gone()
+        } else {
+            binding.tvAuthor.visible()
+            binding.tvAuthor.text = context.getString(R.string.author_show, author)
+        }
+    }
+
+    private fun upIntro(binding: ItemSearchBinding, searchBook: SearchBook) {
+        if (searchBook.intro.isNullOrBlank()) {
+            binding.tvIntroduce.gone()
+        } else {
+            binding.tvIntroduce.visible()
+            binding.tvIntroduce.text = searchBook.trimIntro(context)
+        }
+    }
+
+    private fun upOrigins(binding: ItemSearchBinding, searchBook: SearchBook) {
+        val count = searchBook.origins.size
+        if (count <= 0) {
+            binding.bvOriginCount.gone()
+        } else {
+            binding.bvOriginCount.visible()
+            binding.bvOriginCount.setBadgeText(context.getString(R.string.search_origin_count, count))
+            binding.bvOriginCount.setHighlight(count > 1)
         }
     }
 

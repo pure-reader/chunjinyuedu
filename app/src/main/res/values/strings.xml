@@ -585,6 +585,10 @@
     <string name="archive_unread_badge_new">NEW · %1$d unread</string>
     <string name="search_no_result">No books found for “%1$s”</string>
     <string name="search_no_result_hint">Try a different keyword or add more book sources.</string>
+    <string name="search_guide_title">Search by book title or author</string>
+    <string name="search_guide_sub">Searches every enabled book source at once</string>
+    <string name="search_origin_count">%d sources</string>
+    <string name="explore_hint">Browse discovery lists by source; sources without one are hidden</string>
     <string name="bookshelf_all_books">All books</string>
     <string name="archive_shelf_label">SHELF</string>
     <string name="page_anim_paper">Paper</string>

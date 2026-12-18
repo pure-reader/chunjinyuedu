@@ -101,13 +101,11 @@ class ExploreAdapter(context: Context, val callBack: CallBack) :
         payloads: MutableList<Any>
     ) {
         binding.run {
-            if (holder.layoutPosition == itemCount - 1) {
-                root.setPadding(16.dpToPx(), 12.dpToPx(), 16.dpToPx(), 12.dpToPx())
-            } else {
-                root.setPadding(16.dpToPx(), 12.dpToPx(), 16.dpToPx(), 0)
-            }
+            // 卡片外观和内外边距都写在 item_find_book.xml，这里不要再覆盖 root padding
             if (payloads.isEmpty()) {
                 tvName.text = item.bookSourceName
+                tvDesc.text = item.bookSourceGroup?.takeIf { it.isNotBlank() }
+                    ?: android.net.Uri.parse(item.bookSourceUrl).host.orEmpty()
             }
             if (exIndex == holder.layoutPosition) {
                 val loadVersion = ++kindLoadVersion

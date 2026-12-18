@@ -582,6 +582,10 @@
     <string name="archive_unread_badge_new">新 · 未读 %1$d</string>
     <string name="search_no_result">没有找到与「%1$s」相关的书籍</string>
     <string name="search_no_result_hint">换个关键词试试，或在「书源管理」中添加更多书源</string>
+    <string name="search_guide_title">输入书名或作者开始搜索</string>
+    <string name="search_guide_sub">会在已启用的全部书源中同时查找</string>
+    <string name="search_origin_count">%d 源</string>
+    <string name="explore_hint">按书源浏览发现页书单，没有发现页的源不会显示</string>
     <string name="bookshelf_all_books">全部书籍</string>
     <string name="archive_shelf_label">选书</string>
     <string name="page_anim_paper">档案</string>

@@ -449,9 +449,13 @@ class SearchActivity : VMBaseActivity<ActivityBookSearchBinding, SearchViewModel
             }.flowOn(IO).conflate().collect {
                 historyKeyAdapter.setItems(it)
                 if (it.isEmpty()) {
+                    binding.tvHistory.invisible()
                     binding.tvClearHistory.invisible()
+                    binding.llSearchGuide.visible()
                 } else {
+                    binding.tvHistory.visible()
                     binding.tvClearHistory.visible()
+                    binding.llSearchGuide.gone()
                 }
             }
         }
