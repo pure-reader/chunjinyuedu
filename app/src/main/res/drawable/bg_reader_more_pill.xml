@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「更多」面板里的胶囊按钮底（图书详情） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/archive_badge_neutral" />
+    <corners android:radius="14dp" />
+</shape>

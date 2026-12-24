@@ -294,7 +294,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     private val popupAction: PopupAction by lazy {
         PopupAction(this)
     }
-    private var readerOverflowPopup: PopupAction? = null
     override val isInitFinish: Boolean get() = viewModel.isInitFinish
     override val isScroll: Boolean get() = binding.readView.isScroll
     private val isAutoPage get() = binding.readView.isAutoPage
@@ -776,7 +775,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     }
 
     override fun onShowActivityOverflowMenu(anchor: View, menu: Menu): Boolean {
-        showReaderOverflowMenu(anchor, menu)
+        openReaderMorePanel()
         return true
     }
 
@@ -843,95 +842,48 @@ class ReadBookActivity : BaseReadBookActivity(),
         menu.findItem(R.id.menu_reader_more)?.isVisible = hasHiddenReaderItems(menu)
     }
 
-    @SuppressLint("RestrictedApi")
-    private fun showReaderOverflowMenu(anchor: View, menu: Menu) {
-        val overflowItems = menu.visibleReaderOverflowItems()
-        val visibleByKey = menu.readerOverflowItemsByKey()
-        val config = loadReaderMenuConfig(this)
-        val primaryItems = config.primary.mapNotNull { visibleByKey[it] }.toMutableList()
-        val moreItems = config.more.mapNotNull { visibleByKey[it] }
-        val placedIds = (primaryItems + moreItems).mapTo(HashSet()) { it.itemId }
-
-        // Keep newly added overflow actions available until they get a config entry.
-        overflowItems
-            .filter { item ->
-                item.itemId !in placedIds &&
-                    item.itemId != R.id.menu_reader_more &&
-                    item.itemId != R.id.menu_reader_all_features
-            }
-            .forEach { primaryItems += it }
-
-        val popupItems = buildList {
-            addAll(primaryItems.map(::toReaderPopupItem))
-            if (moreItems.isNotEmpty()) {
-                add(
-                    PopupAction.PopupActionItem(
-                        title = getString(R.string.reader_menu_more),
-                        value = ACTION_READER_MORE
-                    )
-                )
-            }
-            add(
-                PopupAction.PopupActionItem(
-                    title = getString(R.string.reader_menu_all_features),
-                    value = ACTION_READER_CONFIG
-                )
-            )
+    /**
+     * 右上角「更多」入口：先收起阅读菜单，再弹出底部图标网格面板（参考 App 的工具面板样式）。
+     */
+    private fun openReaderMorePanel() {
+        if (binding.readMenu.isVisible) {
+            binding.readMenu.runMenuOut { showReaderMorePanel() }
+        } else {
+            showReaderMorePanel()
         }
-        readerOverflowPopup?.dismiss()
-        val popup = PopupAction(this)
-        readerOverflowPopup = popup
-        popup.setVertical(true)
-        popup.setActionItems(popupItems)
-        popup.onActionClick = { action ->
-            popup.dismiss()
-            when {
-                action == ACTION_READER_MORE -> showReaderMoreMenu(anchor, menu)
-                action == ACTION_READER_CONFIG -> showReaderMenuConfig()
-                action.startsWith(ACTION_READER_ITEM_PREFIX) -> action
-                    .removePrefix(ACTION_READER_ITEM_PREFIX)
-                    .toIntOrNull()
-                    ?.let { id -> menu.findItem(id)?.let(::onCompatOptionsItemSelected) }
-            }
-        }
-        popup.setOnDismissListener {
-            if (readerOverflowPopup === popup) readerOverflowPopup = null
-        }
-        popup.showAsDropDown(anchor, 0, 4.dpToPx())
     }
 
-    @SuppressLint("RestrictedApi")
-    private fun showReaderMoreMenu(anchor: View, menu: Menu) {
+    private fun showReaderMorePanel() {
+        val menu = menu ?: return
         val visibleByKey = menu.readerOverflowItemsByKey()
         val config = loadReaderMenuConfig(this)
-        val moreItems = config.more.mapNotNull { visibleByKey[it] }
-        if (moreItems.isEmpty()) return
-        readerOverflowPopup?.dismiss()
-        val popup = PopupAction(this)
-        readerOverflowPopup = popup
-        popup.setVertical(true)
-        popup.setActionItems(moreItems.map(::toReaderPopupItem))
-        popup.onActionClick = { action ->
-            popup.dismiss()
-            action.removePrefix(ACTION_READER_ITEM_PREFIX)
-                .toIntOrNull()
-                ?.let { id -> menu.findItem(id)?.let(::onCompatOptionsItemSelected) }
+        val keys = LinkedHashSet<String>()
+        config.primary.forEach { if (it in visibleByKey) keys.add(it) }
+        config.more.forEach { if (it in visibleByKey) keys.add(it) }
+        // 新增但还没写进配置的操作也要展示，保持与旧弹窗的兜底一致
+        val placedIds = keys.mapNotNull { visibleByKey[it]?.itemId }.toHashSet()
+        menu.visibleReaderOverflowItems()
+            .filter {
+                it.itemId !in placedIds &&
+                    it.itemId != R.id.menu_reader_more &&
+                    it.itemId != R.id.menu_reader_all_features
+            }
+            .forEach { item ->
+                ReaderMenuItem.ofVisibleItem(menu, item.itemId)?.let { keys.add(it.key) }
+            }
+        if (keys.isEmpty()) {
+            showReaderMenuConfig()
+            return
         }
-        popup.setOnDismissListener {
-            if (readerOverflowPopup === popup) readerOverflowPopup = null
-        }
-        popup.showAsDropDown(anchor, 0, 4.dpToPx())
+        val checkedKeys = keys.filter { key -> visibleByKey[key]?.isChecked == true }
+        showDialogFragment(ReaderMorePanel.newInstance(keys.toList(), checkedKeys))
     }
 
-    private fun toReaderPopupItem(item: MenuItem): PopupAction.PopupActionItem {
-        return PopupAction.PopupActionItem(
-            title = item.title?.toString().orEmpty(),
-            value = ACTION_READER_ITEM_PREFIX + item.itemId,
-            icon = item.icon?.constantState?.newDrawable()?.mutate(),
-            enabled = item.isEnabled,
-            checkable = item.isCheckable,
-            checked = item.isChecked
-        )
+    /** 底部「更多」面板点选回调：找到当前可见的菜单项并交给原分发逻辑执行。 */
+    fun onReaderMorePanelAction(key: String) {
+        val menu = menu ?: return
+        val item = ReaderMenuItem.byKey[key]?.findVisible(menu) ?: return
+        onCompatOptionsItemSelected(item)
     }
 
     private fun hasHiddenReaderItems(menu: Menu): Boolean {
@@ -1066,8 +1018,7 @@ class ReadBookActivity : BaseReadBookActivity(),
     override fun onCompatOptionsItemSelected(item: MenuItem): Boolean {
         when (item.itemId) {
             R.id.menu_reader_more -> {
-                val toolbar = binding.readMenu.findViewById<View>(R.id.toolbar)
-                menu?.let { showReaderMoreMenu(toolbar, it) }
+                openReaderMorePanel()
                 return true
             }
 
@@ -3258,7 +3209,6 @@ class ReadBookActivity : BaseReadBookActivity(),
         tts?.clearTts()
         textActionMenu.dismiss()
         popupAction.dismiss()
-        readerOverflowPopup?.dismiss()
         highlightPopup?.dismiss()
         binding.readView.onDestroy()
         val wasCurrentReader = ReadBook.unregister(this)
@@ -3468,9 +3418,6 @@ class ReadBookActivity : BaseReadBookActivity(),
     companion object {
         private const val REVIEW_DIALOG_REQUEST_COOLDOWN_MS = 1500L
         const val RESULT_DELETED = 100
-        private const val ACTION_READER_ITEM_PREFIX = "readerItem:"
-        private const val ACTION_READER_MORE = "readerMore"
-        private const val ACTION_READER_CONFIG = "readerConfig"
         private const val ACTION_HIGHLIGHT_STYLE = "highlightStyle"
         private const val ACTION_HIGHLIGHT_NOTE = "highlightNote"
         private const val ACTION_HIGHLIGHT_CREATE_RULE = "highlightCreateRule"
