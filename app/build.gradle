@@ -113,6 +113,8 @@ android {
 
         buildConfigField "String", "Cronet_Version", "\"$CronetVersion\""
         buildConfigField "String", "Cronet_Main_Version", "\"$CronetMainVersion\""
+        // 区分完整版与精简版，更新检查时据此选择对应的 Release 资产
+        buildConfigField "boolean", "COMPACT_BUILD", "false"
 
         javaCompileOptions {
             annotationProcessorOptions {
@@ -162,6 +164,7 @@ android {
             matchingFallbacks = ['debug']
             applicationIdSuffix '.debug'
             versionNameSuffix '-compact'
+            buildConfigField "boolean", "COMPACT_BUILD", "true"
             debuggable false
             minifyEnabled true
             shrinkResources true

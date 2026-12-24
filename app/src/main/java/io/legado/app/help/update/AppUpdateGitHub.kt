@@ -1,8 +1,7 @@
 package io.legado.app.help.update
 
-import android.os.Build
 import androidx.annotation.Keep
-import io.legado.app.R
+import io.legado.app.BuildConfig
 import io.legado.app.constant.AppConst
 import io.legado.app.exception.NoStackTraceException
 import io.legado.app.help.coroutine.Coroutine
@@ -12,21 +11,21 @@ import io.legado.app.help.http.text
 import io.legado.app.utils.GSON
 import io.legado.app.utils.fromJsonArray
 import kotlinx.coroutines.CoroutineScope
-import splitties.init.appCtx
 
 @Keep
 @Suppress("unused")
 object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
 
-    private val checkVariant: AppVariant
-        get() = AppConst.appInfo.appVariant.takeUnless { it == AppVariant.UNKNOWN }
-            ?: AppVariant.OFFICIAL
+    /**
+     * 只查询本项目自己的 Release。
+     * 原先指向 LegadoTeam/legado，会弹出「源阅读」的更新提示并下载上游安装包。
+     */
+    private val isCompactBuild: Boolean
+        get() = BuildConfig.COMPACT_BUILD
 
     private suspend fun getLatestRelease(): List<AppReleaseInfo> {
-        val lastReleaseUrl =
-            "https://api.github.com/repos/LegadoTeam/legado/releases?per_page=30"
         val res = okHttpClient.newCallResponse {
-            url(lastReleaseUrl)
+            url(SELF_REPO_RELEASES_URL)
         }
         if (!res.isSuccessful) {
             throw NoStackTraceException("获取新版本出错(${res.code})")
@@ -36,77 +35,38 @@ object AppUpdateGitHub : AppUpdate.AppUpdateInterface {
             throw NoStackTraceException("获取新版本出错")
         }
         val releases = GSON.fromJsonArray<GithubRelease>(body).getOrElse {
-                throw NoStackTraceException("获取新版本出错 " + it.localizedMessage)
+            throw NoStackTraceException("获取新版本出错 " + it.localizedMessage)
         }
         return releases
             .filterNot { it.isPreRelease }
-            .flatMap { it.gitReleaseToAppReleaseInfo() }
+            .mapNotNull { it.toSelfReleaseInfo(isCompactBuild) }
             .sortedByDescending { it.createdAt }
-    }
-
-    private suspend fun getBetaRelease(): List<AppReleaseInfo> {
-        val res = okHttpClient.newCallResponse {
-            url("https://api.github.com/repos/LegadoTeam/legado/releases/tags/beta")
-        }
-        if (!res.isSuccessful) {
-            throw NoStackTraceException(
-                "${appCtx.getString(R.string.check_beta_update_failed)}(${res.code})"
-            )
-        }
-        val body = res.body.text()
-        if (body.isBlank()) {
-            throw NoStackTraceException(appCtx.getString(R.string.check_beta_update_failed))
-        }
-        return runCatching {
-            GSON.fromJson(body, GithubRelease::class.java).gitReleaseToAppReleaseInfo()
-        }.getOrElse {
-            throw NoStackTraceException(
-                appCtx.getString(R.string.check_beta_update_failed) + " " + it.localizedMessage
-            )
-        }
     }
 
     override fun check(
         scope: CoroutineScope,
     ): Coroutine<AppUpdate.UpdateInfo> {
         return Coroutine.async(scope) {
-            selectUpdateRelease(
-                releases = getLatestRelease(),
-                appVariant = checkVariant,
+            val releases = getLatestRelease()
+            selectSelfUpdateRelease(
+                releases = releases,
                 currentVersionName = AppConst.appInfo.versionName,
-                supportedAbis = Build.SUPPORTED_ABIS.toList()
+                currentVersionCode = AppConst.appInfo.versionCode
             )
-                ?.let { return@async it.toUpdateInfo() }
+                ?.let { return@async it.toSelfUpdateInfo() }
             throw NoStackTraceException("已是最新版本")
         }.timeout(10000)
     }
 
-    fun checkBeta(scope: CoroutineScope): Coroutine<AppUpdate.UpdateInfo> {
-        return Coroutine.async(scope) {
-            val variant = AppConst.betaUpdateVariant
-                ?: throw NoStackTraceException(appCtx.getString(R.string.beta_update_unsupported))
-            val releases = getBetaRelease()
-            selectUpdateRelease(
-                releases = releases,
-                appVariant = variant,
-                currentVersionName = AppConst.appInfo.versionName,
-                supportedAbis = Build.SUPPORTED_ABIS.toList(),
-                currentVersionCode = AppConst.appInfo.versionCode
-            )
-                ?.let { return@async it.toUpdateInfo(isBeta = true) }
-            if (releases.any {
-                    it.appVariant == variant && it.isNewerThan(
-                        AppConst.appInfo.versionName,
-                        AppConst.appInfo.versionCode
-                    )
-                }) {
-                throw NoStackTraceException(appCtx.getString(R.string.beta_update_no_compatible_apk))
-            }
-            throw NoStackTraceException(appCtx.getString(R.string.latest_beta_version))
-        }.timeout(10000)
-    }
+    /**
+     * 我们没有单独的测试版通道，测试版更新入口同样只检查本项目的 Release。
+     */
+    fun checkBeta(scope: CoroutineScope): Coroutine<AppUpdate.UpdateInfo> = check(scope)
 }
 
+/**
+ * 上游 LegadoTeam 的资产解析规则，保留供历史单元测试使用，运行时不再调用。
+ */
 internal fun AppReleaseInfo.toUpdateInfo(isBeta: Boolean = false): AppUpdate.UpdateInfo {
     val primaryUrl = if (isBeta) downloadUrl else resolveAppUpdateDownloadUrl(name, downloadUrl)
     val mirrorUrl = if (isBeta) null else resolveAppUpdateMirrorUrl(name, primaryUrl)
