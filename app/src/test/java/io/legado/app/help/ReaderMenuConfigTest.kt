@@ -56,12 +56,26 @@ class ReaderMenuConfigTest {
         assertEquals(listOf("help"), config.more)
     }
     @Test
-    fun reimportIsAddedOnceToOldPreferencesAndKeepsExplicitMorePlacement() {
-        val oldKeys = ReaderMenuConfig.ALL_KEYS - "reimportSource"
+    fun removedLegacyKeysAreDroppedAndRetainedKeysKept() {
+        val legacy = "{\"primary\":[\"bookmark\",\"log\",\"effectiveReplaces\",\"getProgress\"]," +
+            "\"more\":[\"reimportSource\",\"help\"]}"
+        val config = ReaderMenuConfig.fromJson(legacy).normalized()
+        val shown = config.primary + config.more
+        listOf("log", "effectiveReplaces", "getProgress", "reimportSource").forEach { removed ->
+            assertFalse("$removed should be removed", removed in shown)
+        }
+        assertEquals("bookmark", config.primary.first())
+        assertEquals(listOf("help"), config.more)
+        assertEquals(ReaderMenuConfig.ALL_KEYS.toSet(), shown.toSet())
+    }
+
+    @Test
+    fun newActionsAreAddedOnceToOldPreferencesAndKeepsExplicitMorePlacement() {
+        val oldKeys = ReaderMenuConfig.ALL_KEYS - "help"
         val migrated = ReaderMenuConfig(primary = oldKeys.take(2), more = oldKeys.drop(2)).normalized()
-        assertEquals(oldKeys.take(2) + "reimportSource", migrated.primary)
+        assertEquals(oldKeys.take(2) + "help", migrated.primary)
         assertEquals(oldKeys.drop(2), migrated.more)
-        val hidden = ReaderMenuConfig(primary = oldKeys, more = listOf("reimportSource"))
+        val hidden = ReaderMenuConfig(primary = oldKeys, more = listOf("help"))
         assertEquals(hidden, ReaderMenuConfig.fromJson(hidden.toJson()).normalized())
     }
 

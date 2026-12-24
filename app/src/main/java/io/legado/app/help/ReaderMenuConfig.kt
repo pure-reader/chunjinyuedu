@@ -34,25 +34,20 @@ data class ReaderMenuConfig(
     companion object {
         private val gson = Gson()
 
+        // 已从阅读页面板拿掉的冷门/调试项：getProgress、coverProgress、
+        // simulatedReading、sameTitleRemoved、reSegment、reimportSource、
+        // effectiveReplaces、log。旧配置里残留这些 key 会在 normalized 时被过滤。
         val ALL_KEYS = listOf(
             "bookmark",
             "highlightRule",
             "editContent",
             "pageAnim",
-            "getProgress",
-            "coverProgress",
             "reverseContent",
-            "simulatedReading",
             "replace",
-            "sameTitleRemoved",
-            "reSegment",
             "delRubyTag",
             "delHTag",
             "imageStyle",
-            "reimportSource",
             "updateToc",
-            "effectiveReplaces",
-            "log",
             "help"
         )
 

@@ -13,11 +13,10 @@ class ReaderMenuConfigContractTest {
         listOf(
             "override fun onShowActivityOverflowMenu(anchor: View, menu: Menu): Boolean",
             "loadReaderMenuConfig(this)",
-            "showReaderOverflowMenu(anchor, menu)",
-            "showReaderMoreMenu(anchor, menu)",
+            "openReaderMorePanel()",
+            "ReaderMorePanel.newInstance",
+            "onReaderMorePanelAction(key: String)",
             "readerOverflowItemsByKey()",
-            "ACTION_READER_MORE",
-            "ACTION_READER_CONFIG",
             "menu_reader_all_features)?.isVisible = true",
             "refreshReaderMenu()",
             "invalidateOptionsMenu()"

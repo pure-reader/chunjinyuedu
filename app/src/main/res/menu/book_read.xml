@@ -84,6 +84,7 @@
 
     <item
         android:id="@+id/menu_simulated_reading"
+        android:visible="false"
         android:title="@string/simulated_reading"
         app:showAsAction="never" />
 
@@ -102,12 +103,14 @@
 
     <item
         android:id="@+id/menu_same_title_removed"
+        android:visible="false"
         android:checkable="true"
         android:title="@string/same_title_removed"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_re_segment"
+        android:visible="false"
         android:checkable="true"
         android:checked="false"
         android:title="@string/re_segment"
@@ -146,6 +149,7 @@
 
     <item
         android:id="@+id/menu_reimport_source"
+        android:visible="false"
         android:title="@string/reimport_book_source"
         app:showAsAction="never" />
 
@@ -156,11 +160,13 @@
 
     <item
         android:id="@+id/menu_effective_replaces"
+        android:visible="false"
         android:title="@string/effective_replaces"
         app:showAsAction="never" />
 
     <item
         android:id="@+id/menu_log"
+        android:visible="false"
         android:title="@string/log"
         app:showAsAction="never" />
 

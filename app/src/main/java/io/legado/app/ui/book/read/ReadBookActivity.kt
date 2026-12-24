@@ -819,7 +819,6 @@ class ReadBookActivity : BaseReadBookActivity(),
 //                        item.isChecked = AppConfig.enableReview
 //                    }
 
-                    R.id.menu_reimport_source -> item.isVisible = onLine
                     R.id.menu_reverse_content -> {
                         item.isVisible = onLine
                         item.isChecked = ReadBook.curTextChapter?.chapter?.takeIf {
@@ -830,14 +829,6 @@ class ReadBookActivity : BaseReadBookActivity(),
                     R.id.menu_del_h_tag -> item.isChecked = book.getDelTag(Book.hTag)
                 }
             }
-        }
-        lifecycleScope.launch {
-            val show = ReadBook.inBookshelf && withContext(IO) {
-                AppWebDav.isOk
-            }
-            menu.findItem(R.id.menu_get_progress)?.isVisible = show
-            menu.findItem(R.id.menu_cover_progress)?.isVisible = show
-            menu.findItem(R.id.menu_reader_more)?.isVisible = hasHiddenReaderItems(menu)
         }
         menu.findItem(R.id.menu_reader_more)?.isVisible = hasHiddenReaderItems(menu)
     }

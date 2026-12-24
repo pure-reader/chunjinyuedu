@@ -23,6 +23,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import io.legado.app.R
+import io.legado.app.constant.PageAnim
 import io.legado.app.base.VMBaseActivity
 import io.legado.app.constant.AppConst.charsets
 import io.legado.app.constant.PreferKey
@@ -518,17 +519,25 @@ abstract class BaseReadBookActivity :
     }
 
     fun showPageAnimConfig(success: () -> Unit) {
-        val items = arrayListOf<String>()
-        items.add(getString(R.string.btn_default_s))
-        items.add(getString(R.string.page_anim_cover))
-        items.add(getString(R.string.page_anim_slide))
-        items.add(getString(R.string.page_anim_simulation))
-        items.add(getString(R.string.page_anim_scroll))
-        items.add(getString(R.string.page_anim_none))
-        items.add(getString(R.string.page_anim_paper))
-        items.add(getString(R.string.page_anim_flow))
+        // 「仿真」「档案」实际都会走「流动」动画，已从选项里移除，避免重复项误导。
+        val animValues = intArrayOf(
+            -1,
+            PageAnim.coverPageAnim,
+            PageAnim.slidePageAnim,
+            PageAnim.scrollPageAnim,
+            PageAnim.noAnim,
+            PageAnim.relayPageAnim
+        )
+        val items = arrayListOf(
+            getString(R.string.btn_default_s),
+            getString(R.string.page_anim_cover),
+            getString(R.string.page_anim_slide),
+            getString(R.string.page_anim_scroll),
+            getString(R.string.page_anim_none),
+            getString(R.string.page_anim_flow)
+        )
         selector(R.string.page_anim, items) { _, i ->
-            ReadBook.book?.setPageAnim(i - 1)
+            ReadBook.book?.setPageAnim(animValues.getOrElse(i) { -1 })
             success()
         }
     }
