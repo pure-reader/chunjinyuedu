@@ -12,6 +12,7 @@ import io.legado.app.R
 import io.legado.app.base.BaseFragment
 import io.legado.app.constant.EventBus
 import io.legado.app.constant.PreferKey
+import io.legado.app.data.appDb
 import io.legado.app.databinding.FragmentMyConfigBinding
 import io.legado.app.help.coroutine.Coroutine
 import io.legado.app.help.config.ThemeConfig
@@ -123,7 +124,7 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
                     if (preference is PreferenceGroup) {
                         // 「高级设置」整块是开发者向条目，不参与首屏自定义
                         if (preference.key != "advanced") collect(preference)
-                    } else if (preference.key !in setOf("exit", "myMore")) {
+                    } else if (preference.key !in setOf("exit", "myMore", "myHeader", "myShortcuts")) {
                         available.add(preference)
                     }
                 }
@@ -207,6 +208,16 @@ class MyFragment() : BaseFragment(R.layout.fragment_my_config), MainFragmentInte
             customization.values = preferenceManager.sharedPreferences?.getStringSet(PreferKey.myMoreItems,
                 setOf("check_update", "check_beta_update")).orEmpty()
             applyVisibility()
+            refreshReadTotal()
+        }
+
+        /** 累计阅读时长来自阅读记录，异步查询后刷新头部胶囊 */
+        private fun refreshReadTotal() {
+            Coroutine.async {
+                appDb.readRecordDao.allShow.sumOf { it.readTime }
+            }.onSuccess {
+                findPreference<MyHeaderPreference>("myHeader")?.setReadTotal(it)
+            }
         }
 
         override fun onPause() {

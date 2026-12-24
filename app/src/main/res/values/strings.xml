@@ -86,6 +86,8 @@
     <string name="my_group_look">Appearance</string>
     <string name="my_group_data">Data</string>
     <string name="my_header_sub">Local reading · No account · No ads</string>
+    <string name="my_read_total_label">Total read</string>
+    <string name="my_read_total_value">%1$s</string>
     <string name="advanced_settings">Advanced settings</string>
     <string name="advanced_settings_desc">Replace rules, scheduled tasks, Web &amp; MCP services</string>
     <string name="advanced_group_rule">Source rules</string>

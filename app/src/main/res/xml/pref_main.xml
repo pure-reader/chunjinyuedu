@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   「我的」页信息架构：
-  头部标识 → 阅读与书源 / 外观 / 数据 / 其它 四组。
+  头部标识（含累计阅读胶囊）→ 四宫格快捷入口 → 阅读与书源 / 外观 / 数据 / 其它 四组。
   面向普通读者的入口留在首屏，书源规则、定时任务、Web 与 MCP 服务等
   开发者向条目统一收进「高级设置」二级页，避免首屏出现看不懂的开关。
 -->
@@ -12,6 +12,10 @@
 
     <io.legado.app.ui.main.my.MyHeaderPreference
         android:key="myHeader"
+        app:allowDividerBelow="false" />
+
+    <io.legado.app.ui.main.my.MyShortcutsPreference
+        android:key="myShortcuts"
         app:allowDividerBelow="false" />
 
     <io.legado.app.lib.prefs.PreferenceCategory

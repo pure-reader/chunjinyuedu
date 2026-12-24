@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 我的页头部数据胶囊：浅纸底 + 圆角，与参考 App 的「每日目标」胶囊同构 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/archive_badge_neutral" />
+    <corners android:radius="14dp" />
+</shape>
